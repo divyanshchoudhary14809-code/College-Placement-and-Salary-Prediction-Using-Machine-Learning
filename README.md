@@ -25,14 +25,14 @@ The application contains six sections:
    streamlit run app.py
    \`\`\`
 
-The application loads \`intrnforte_college_placement_dataset.csv\`, retrains the model pipeline and caches the result for the session.
+The application reads intrnforte_college_placement_dataset.csv, retrains the model pipeline and caches the fitted model for the session.
 
 ## Deploy with Streamlit Community Cloud
 
 1. Open [Streamlit Community Cloud](https://share.streamlit.io/) and connect your GitHub account.
-2. Select this repository and the \`main\` branch.
-3. Set the app file path to \`app.py\`.
-4. Deploy. Keep \`app.py\`, \`model_utils.py\`, \`requirements.txt\` and the source CSV in the repository root.
+2. Select this repository and the main branch.
+3. Set the app file path to app.py.
+4. Deploy. Keep app.py, model_utils.py, requirements.txt and the source CSV in the repository root.
 
 ## Modeling approach
 
@@ -40,16 +40,16 @@ The application loads \`intrnforte_college_placement_dataset.csv\`, retrains the
 - Categorical text is normalized (for example, department names are trimmed and uppercased).
 - Missing predictor values are retained during cleaning and imputed inside the model pipeline after the train/test split.
 - Engineered features include academic, technical-skill, employability, experience, training, backlog-penalty and placement-readiness scores, along with CGPA and attendance categories.
-- \`student_id\`, target-derived \`salary_category\` and the duplicate numeric encoding of placement status are excluded from model inputs.
+- student_id, target-derived salary_category and the duplicate numeric encoding of placement status are excluded from model inputs.
 - Linear Regression, Ridge Regression, Random Forest, Gradient Boosting and Extra Trees are compared using five-fold cross-validation on the training partition.
 - Ridge alpha is tuned using cross-validation on the training partition. The holdout test partition is reserved for final evaluation.
 - Ridge coefficients show conditional model direction and magnitude. They should not be interpreted as causal effects.
 
 ## Current evaluation snapshot
 
-Using the corrected pipeline and the fixed random split:
+Using the corrected pipeline and fixed random split:
 
-- Selected model: tuned Ridge Regression (\`alpha=50\`).
+- Selected model: tuned Ridge Regression (alpha=50).
 - Five-fold training CV RMSE: approximately **1.252 LPA**.
 - Holdout RMSE: approximately **1.247 LPA**.
 - Holdout MAE: approximately **0.998 LPA**.
@@ -59,22 +59,23 @@ These results describe this small project dataset and split; they are not a guar
 
 ## Important data-quality note
 
-The source data contains records labelled \`Not Placed\` that still have positive \`salary_lpa\` values. The dashboard flags this issue but does not change those records automatically. Confirm the meaning of these values in the source data before relying on the model for placement or compensation decisions.
+The source data contains records labelled Not Placed that still have positive salary_lpa values. The cleaned data has 71 such records. The dashboard flags this issue but does not change those records automatically. Confirm the meaning of these values in the source data before relying on the model for placement or compensation decisions.
 
-The dataset is project-provided historical data, not a live salary benchmark. Placement status is included as a model input; for salary estimates made before a student's placement status is known, a separate model without that field should be evaluated.
+The dataset is project-provided historical data, not a live salary benchmark. Placement status is included as a model input; for use before placement status is known, a separate model without that field should be evaluated.
 
 ## Repository files
 
-- \`intrnforte_college_placement_dataset.csv\` — original source dataset.
-- \`intrnforte_college_placement_cleaned.csv\` — duplicate-cleaned and normalized records, with missing predictor values retained.
-- \`intrnforte_college_placement_feature_engineered.csv\` — deterministic engineered features.
-- \`Assignment.ipynb\` — step-by-step analysis, cross-validation, tuning and final evaluation.
-- \`final_model_predictions.csv\` — predictions from the holdout evaluation.
-- \`model_comparison_cv.csv\` — cross-validation comparison of five regressors.
-- \`ridge_alpha_tuning_cv.csv\` — Ridge alpha tuning results.
-- \`feature_importance_ridge.csv\` — Ridge coefficient table.
-- \`report.docx\` and \`ppt.pptx\` — supporting report and presentation.
-- \`app.py\` and \`model_utils.py\` — Streamlit interface and reusable training pipeline.
+- intrnforte_college_placement_dataset.csv — original source dataset.
+- intrnforte_college_placement_cleaned.csv — earlier cleaned export; rerun notebook Step 1 to refresh it with the leakage-safe handling now used.
+- intrnforte_college_placement_feature_engineered.csv — earlier engineered export; rerun notebook Step 3 to refresh it with the latest source.
+- Assignment.ipynb — step-by-step analysis, cross-validation, tuning and final evaluation.
+- final_model_predictions.csv — earlier prediction snapshot; rerun notebook Step 6 for the corrected holdout predictions.
+- model_comparison_cv.csv — current five-fold comparison of five regressors.
+- ridge_alpha_tuning_cv.csv — current Ridge alpha tuning results.
+- feature_importance_ridge.csv — current Ridge coefficient table.
+- report.docx and ppt.pptx — supporting report and presentation.
+- app.py and model_utils.py — Streamlit interface and reusable training pipeline.
+- requirements.txt — application and notebook dependencies.
 
 ## Technologies
 
